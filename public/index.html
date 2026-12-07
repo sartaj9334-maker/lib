@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bookary — Library Management System</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand" onclick="navigateTo('home')">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">Bookary</span>
+          <span class="brand-sub">Library Management</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Main Navigation">
+        <div class="nav-group-label">General</div>
+        <button class="nav-item" data-page="home">
+          <span class="nav-icon">🏠</span><span>Home</span>
+        </button>
+        <button class="nav-item" data-page="dashboard" data-auth="any">
+          <span class="nav-icon">📊</span><span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="books">
+          <span class="nav-icon">📚</span><span>Books</span>
+        </button>
+
+        <div class="nav-group-label staff-only-label">Catalog &amp; Circulation</div>
+        <button class="nav-item staff-only" data-page="add-book">
+          <span class="nav-icon">➕</span><span>Add Book</span>
+        </button>
+        <button class="nav-item staff-only" data-page="issue-book">
+          <span class="nav-icon">📤</span><span>Issue Book</span>
+        </button>
+        <button class="nav-item staff-only" data-page="return-book">
+          <span class="nav-icon">📥</span><span>Return Book</span>
+        </button>
+
+        <div class="nav-group-label">Student &amp; Support</div>
+        <button class="nav-item" data-page="my-books" data-auth="any">
+          <span class="nav-icon">🔖</span><span>My Books</span>
+        </button>
+        <button class="nav-item" data-page="contact">
+          <span class="nav-icon">✉️</span><span>Contact</span>
+        </button>
+
+        <div class="nav-group-label guest-only-label">Account</div>
+        <button class="nav-item guest-only" data-page="login">
+          <span class="nav-icon">🔐</span><span>Login</span>
+        </button>
+        <button class="nav-item guest-only" data-page="register">
+          <span class="nav-icon">📝</span><span>Register</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card hidden" id="sidebarUserCard">
+          <div class="user-avatar" id="userAvatar">U</div>
+          <div class="user-meta">
+            <div class="user-name" id="sidebarUserName">User</div>
+            <div class="user-role-pill" id="sidebarUserRole">Student</div>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-full hidden" id="logoutBtn" onclick="handleLogout()">Sign Out</button>
+        <div class="fine-policy-note">
+          Late Return Policy: <strong>₹5 / day</strong> after due date.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile backdrop -->
+    <div class="sidebar-backdrop hidden" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+
+    <!-- Main Content Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" onclick="toggleSidebar(true)" aria-label="Open menu">☰</button>
+          <div>
+            <h1 class="page-heading" id="topbarTitle">Home</h1>
+            <p class="page-subtitle" id="topbarSubtitle">Digital Library Portal for Students, Librarians &amp; Admins</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="quick-search-wrap">
+            <input type="search" id="globalBookSearch" placeholder="Quick search books or authors..." />
+          </div>
+          <div id="topbarAuthActions" class="topbar-auth-btns">
+            <button class="btn btn-ghost" onclick="navigateTo('login')">Login</button>
+            <button class="btn btn-primary" onclick="navigateTo('register')">Register</button>
+          </div>
+          <div id="topbarUserBadge" class="topbar-user-pill hidden" onclick="navigateTo('dashboard')">
+            <span class="status-dot"></span>
+            <span id="topbarUserText">Signed in</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- 1. HOME PAGE -->
+        <section class="page active" id="page-home">
+          <div class="hero-card">
+            <div class="hero-content">
+              <span class="eyebrow-badge">Academic Library Management System</span>
+              <h2>Manage Books, Students, Issuing &amp; Returns Effortlessly.</h2>
+              <p>
+                Bookary digitizes college and school library operations—fast catalog search, real-time copy availability,
+                7-day loan tracking, automated ₹5/day late fine calculation, and role-based dashboards for Admins, Librarians, and Students.
+              </p>
+              <div class="hero-cta">
+                <button class="btn btn-primary btn-lg" onclick="navigateTo('books')">Browse Catalog</button>
+                <button class="btn btn-secondary btn-lg" id="heroAuthBtn" onclick="navigateTo('login')">Portal Login</button>
+                <button class="btn btn-outline btn-lg" onclick="navigateTo('register')">Student Sign Up</button>
+              </div>
+            </div>
+            <div class="hero-stats-grid" id="homeStatsGrid">
+              <div class="mini-stat">
+                <span class="mini-stat-label">Book Titles</span>
+                <strong class="mini-stat-val" id="homeStatTitles">—</strong>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Available Copies</span>
+                <strong class="mini-stat-val" id="homeStatAvailable">—</strong>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Copies Issued Out</span>
+                <strong class="mini-stat-val" id="homeStatIssued">—</strong>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Categories</span>
+                <strong class="mini-stat-val" id="homeStatStudents">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-header">
+            <div>
+              <h3>Core Modules</h3>
+              <p>Built for multi-role academic library workflows</p>
+            </div>
+          </div>
+          <div class="grid-3">
+            <article class="feature-card">
+              <div class="feature-icon">🛡️</div>
+              <h4>Admin &amp; Librarian Module</h4>
+              <p>Manage books, categories, student accounts, and librarians. Issue and return books, generate inventory reports, and monitor live activity logs.</p>
+            </article>
+            <article class="feature-card">
+              <div class="feature-icon">🎓</div>
+              <h4>Student Module</h4>
+              <p>Register and log in, search books by name, author, or category, check live copy availability, track return due dates, view fines, and update profile.</p>
+            </article>
+            <article class="feature-card">
+              <div class="feature-icon">⏱️</div>
+              <h4>Automated Fine Engine</h4>
+              <p>Standard 7-day borrowing window with automatic ₹5/day overdue calculation. Example: 3 days late = 3 × ₹5 = ₹15 total fine.</p>
+            </article>
+          </div>
+
+          <div class="section-header" style="margin-top: 2rem;">
+            <div>
+              <h3>Featured Library Catalog</h3>
+              <p>Live availability from the database</p>
+            </div>
+            <button class="btn btn-outline" onclick="navigateTo('books')">View All Books →</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Book Name</th>
+                    <th>Author</th>
+                    <th>Category</th>
+                    <th>Shelf</th>
+                    <th>Available</th>
+                  </tr>
+                </thead>
+                <tbody id="homeFeaturedBooksBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. LOGIN PAGE -->
+        <section class="page" id="page-login">
+          <div class="auth-layout">
+            <div class="card auth-card">
+              <div class="auth-header">
+                <span class="eyebrow-badge">Secure Sign In</span>
+                <h2>Welcome back to Bookary</h2>
+                <p>Sign in as Admin, Librarian, or Student using your registered email.</p>
+              </div>
+              <form id="loginForm" class="form-stack">
+                <div class="form-group">
+                  <label for="loginEmail">Email Address</label>
+                  <input type="email" id="loginEmail" required placeholder="e.g. admin@library.edu" />
+                </div>
+                <div class="form-group">
+                  <label for="loginPassword">Password</label>
+                  <input type="password" id="loginPassword" required placeholder="Enter password" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-full btn-lg">Sign In</button>
+              </form>
+              <p class="auth-switch">New student? <a href="#register" onclick="navigateTo('register'); return false;">Create a student account</a></p>
+            </div>
+
+            <div class="card demo-accounts-card">
+              <h3>Quick Demo Accounts</h3>
+              <p>Click any role below to auto-fill and explore that user's modules immediately:</p>
+              <div class="demo-list">
+                <div class="demo-item">
+                  <div>
+                    <span class="role-badge role-admin">Admin</span>
+                    <strong>Dr. Arvind Mehta</strong>
+                    <small>admin@library.edu / admin123</small>
+                  </div>
+                  <button class="btn btn-outline btn-sm" onclick="fillDemoLogin('admin@library.edu', 'admin123')">Use Admin</button>
+                </div>
+                <div class="demo-item">
+                  <div>
+                    <span class="role-badge role-librarian">Librarian</span>
+                    <strong>Priya Sharma</strong>
+                    <small>librarian@library.edu / lib123</small>
+                  </div>
+                  <button class="btn btn-outline btn-sm" onclick="fillDemoLogin('librarian@library.edu', 'lib123')">Use Librarian</button>
+                </div>
+                <div class="demo-item">
+                  <div>
+                    <span class="role-badge role-student">Student</span>
+                    <strong>Rohan Verma (CS2024018)</strong>
+                    <small>student@library.edu / student123</small>
+                  </div>
+                  <button class="btn btn-outline btn-sm" onclick="fillDemoLogin('student@library.edu', 'student123')">Use Student</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. REGISTER PAGE -->
+        <section class="page" id="page-register">
+          <div class="auth-layout single">
+            <div class="card auth-card">
+              <div class="auth-header">
+                <span class="eyebrow-badge">Student Registration</span>
+                <h2>Create Your Library Account</h2>
+                <p>Register to search available books, view borrowed titles, track due dates, and check fines.</p>
+              </div>
+              <form id="registerForm" class="form-grid-2">
+                <div class="form-group">
+                  <label for="regName">Full Name *</label>
+                  <input type="text" id="regName" required placeholder="e.g. Sneha Kulkarni" />
+                </div>
+                <div class="form-group">
+                  <label for="regEmail">College Email *</label>
+                  <input type="email" id="regEmail" required placeholder="sneha@library.edu" />
+                </div>
+                <div class="form-group">
+                  <label for="regRoll">Roll Number</label>
+                  <input type="text" id="regRoll" placeholder="e.g. CS2024045" />
+                </div>
+                <div class="form-group">
+                  <label for="regDept">Department</label>
+                  <input type="text" id="regDept" placeholder="e.g. B.Tech CSE / Data Science" />
+                </div>
+                <div class="form-group">
+                  <label for="regPhone">Phone Number</label>
+                  <input type="text" id="regPhone" placeholder="+91 98765 00000" />
+                </div>
+                <div class="form-group">
+                  <label for="regPassword">Password (min 6 chars) *</label>
+                  <input type="password" id="regPassword" minlength="6" required placeholder="Create a strong password" />
+                </div>
+                <div class="form-actions-span">
+                  <button type="submit" class="btn btn-primary btn-full btn-lg">Register &amp; Open Dashboard</button>
+                </div>
+              </form>
+              <p class="auth-switch">Already registered? <a href="#login" onclick="navigateTo('login'); return false;">Sign in here</a></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. DASHBOARD PAGE -->
+        <section class="page" id="page-dashboard">
+          <div id="dashboardStaffView" class="hidden">
+            <div class="tab-bar" id="dashboardTabs">
+              <button class="tab-btn active" data-tab="overview" onclick="switchDashboardTab('overview')">Overview &amp; Activity</button>
+              <button class="tab-btn" data-tab="users" onclick="switchDashboardTab('users')">Students &amp; Librarians</button>
+              <button class="tab-btn" data-tab="reports" onclick="switchDashboardTab('reports')">Reports &amp; Export</button>
+              <button class="tab-btn" data-tab="inquiries" onclick="switchDashboardTab('inquiries')">Contact Inquiries</button>
+            </div>
+
+            <!-- Tab: Overview -->
+            <div class="dash-tab active" id="dashTab-overview">
+              <div class="kpi-grid" id="staffKpiGrid"></div>
+              <div class="grid-2" style="margin-top: 1.5rem;">
+                <div class="card">
+                  <div class="card-header">
+                    <h3>Category Inventory Breakdown</h3>
+                    <button class="btn btn-ghost btn-sm" onclick="navigateTo('books')">Manage Books →</button>
+                  </div>
+                  <div id="categoryBarsWrap" class="bars-list"></div>
+                </div>
+                <div class="card">
+                  <div class="card-header">
+                    <h3>Recent Library Activity</h3>
+                    <span class="pill-muted">Live Audit Log</span>
+                  </div>
+                  <div id="activityFeedList" class="activity-list"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab: Users (Students & Librarians) -->
+            <div class="dash-tab" id="dashTab-users">
+              <div class="card">
+                <div class="card-header wrap-gap">
+                  <div>
+                    <h3>Manage Accounts</h3>
+                    <p class="muted-text" id="usersTabSubtitle">View student and librarian accounts, status, and active borrows.</p>
+                  </div>
+                  <div class="inline-controls">
+                    <select id="userRoleFilter" onchange="loadUsersTable()">
+                      <option value="">All Roles</option>
+                      <option value="student">Students</option>
+                      <option value="librarian">Librarians</option>
+                    </select>
+                    <button class="btn btn-primary hidden" id="addStaffBtn" onclick="openUserModal()">+ Add Librarian / Student</button>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Roll / ID</th>
+                        <th>Department</th>
+                        <th>Active Borrows</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="usersTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab: Reports -->
+            <div class="dash-tab" id="dashTab-reports">
+              <div class="card">
+                <div class="card-header wrap-gap">
+                  <div>
+                    <h3>Library Analytics &amp; Reports</h3>
+                    <p class="muted-text">Summary of inventory, circulation, overdue books, and fine revenue.</p>
+                  </div>
+                  <button class="btn btn-primary" onclick="exportReportCSV()">⬇ Export CSV Report</button>
+                </div>
+                <div class="kpi-grid" id="reportSummaryGrid"></div>
+                <div class="grid-2" style="margin-top: 1.5rem;">
+                  <div>
+                    <h4 style="margin-bottom: .75rem;">Most Borrowed Books</h4>
+                    <div class="table-wrap">
+                      <table class="data-table">
+                        <thead><tr><th>Book</th><th>Author</th><th>Total Borrows</th></tr></thead>
+                        <tbody id="topBooksTableBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div>
+                    <h4 style="margin-bottom: .75rem;">Stock by Category</h4>
+                    <div class="table-wrap">
+                      <table class="data-table">
+                        <thead><tr><th>Category</th><th>Titles</th><th>Total</th><th>Available</th></tr></thead>
+                        <tbody id="categoryReportTableBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab: Inquiries -->
+            <div class="dash-tab" id="dashTab-inquiries">
+              <div class="card">
+                <div class="card-header">
+                  <h3>Submitted Contact Inquiries</h3>
+                </div>
+                <div id="inquiriesList" class="inquiries-stack"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Student Dashboard -->
+          <div id="dashboardStudentView" class="hidden">
+            <div class="kpi-grid" id="studentKpiGrid"></div>
+            <div class="grid-2" style="margin-top: 1.5rem;">
+              <div class="card">
+                <div class="card-header">
+                  <h3>My Currently Borrowed Books</h3>
+                  <button class="btn btn-ghost btn-sm" onclick="navigateTo('my-books')">Full History &amp; Profile →</button>
+                </div>
+                <div id="studentCurrentBooksSummary"></div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <h3>Available Popular Titles</h3>
+                  <button class="btn btn-ghost btn-sm" onclick="navigateTo('books')">Search All →</button>
+                </div>
+                <div id="studentQuickCatalog"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. BOOKS PAGE -->
+        <section class="page" id="page-books">
+          <div class="card toolbar-card">
+            <div class="toolbar-row">
+              <div class="search-input-box">
+                <input type="search" id="booksSearchInput" placeholder="Search by book name, author, category, or ISBN..." oninput="loadBooksPage()" />
+              </div>
+              <select id="booksCategoryFilter" onchange="loadBooksPage()">
+                <option value="">All Categories</option>
+              </select>
+              <label class="checkbox-pill">
+                <input type="checkbox" id="booksAvailableOnly" onchange="loadBooksPage()" />
+                <span>Available Only</span>
+              </label>
+              <div class="view-toggle">
+                <button class="btn btn-sm btn-outline active" id="viewGridBtn" onclick="setBooksView('grid')">Cards</button>
+                <button class="btn btn-sm btn-outline" id="viewTableBtn" onclick="setBooksView('table')">Table</button>
+              </div>
+              <button class="btn btn-secondary staff-only" onclick="openCategoryModal()">Categories</button>
+              <button class="btn btn-primary staff-only" onclick="navigateTo('add-book')">+ Add Book</button>
+            </div>
+          </div>
+
+          <div id="booksGridContainer" class="books-grid"></div>
+          <div id="booksTableContainer" class="card hidden">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Book Name</th>
+                    <th>Author</th>
+                    <th>Category</th>
+                    <th>Shelf</th>
+                    <th>Available / Total</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="booksTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. ADD BOOK PAGE -->
+        <section class="page" id="page-add-book">
+          <div class="grid-2-asymmetric">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Add New Book to Catalog</h3>
+                  <p class="muted-text">Enter book details and stock count. Available copies start equal to total copies.</p>
+                </div>
+              </div>
+              <form id="addBookForm" class="form-grid-2">
+                <div class="form-group">
+                  <label for="bookTitle">Book Title *</label>
+                  <input type="text" id="bookTitle" required placeholder="e.g. Clean Code" />
+                </div>
+                <div class="form-group">
+                  <label for="bookAuthor">Author *</label>
+                  <input type="text" id="bookAuthor" required placeholder="e.g. Robert C. Martin" />
+                </div>
+                <div class="form-group">
+                  <label for="bookCategory">Category *</label>
+                  <select id="bookCategory" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="bookIsbn">ISBN</label>
+                  <input type="text" id="bookIsbn" placeholder="e.g. 978-0132350884" />
+                </div>
+                <div class="form-group">
+                  <label for="bookPublisher">Publisher</label>
+                  <input type="text" id="bookPublisher" placeholder="e.g. Pearson" />
+                </div>
+                <div class="form-group">
+                  <label for="bookYear">Published Year</label>
+                  <input type="number" id="bookYear" min="1900" max="2030" placeholder="2023" />
+                </div>
+                <div class="form-group">
+                  <label for="bookShelf">Shelf Location</label>
+                  <input type="text" id="bookShelf" placeholder="e.g. A-108" />
+                </div>
+                <div class="form-group">
+                  <label for="bookCopies">Total Copies *</label>
+                  <input type="number" id="bookCopies" min="1" value="3" required />
+                </div>
+                <div class="form-group form-actions-span">
+                  <label for="bookDesc">Description</label>
+                  <textarea id="bookDesc" rows="3" placeholder="Brief summary of topics covered..."></textarea>
+                </div>
+                <div class="form-actions-span inline-controls">
+                  <button type="submit" class="btn btn-primary btn-lg">Add Book</button>
+                  <button type="button" class="btn btn-outline" onclick="openCategoryModal()">+ Manage Categories</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Quick Category Creator</h3>
+              </div>
+              <form id="quickCategoryForm" class="form-stack">
+                <div class="form-group">
+                  <label for="quickCatName">Category Name</label>
+                  <input type="text" id="quickCatName" required placeholder="e.g. Cloud Computing" />
+                </div>
+                <div class="form-group">
+                  <label for="quickCatDesc">Description</label>
+                  <input type="text" id="quickCatDesc" placeholder="Optional description" />
+                </div>
+                <button type="submit" class="btn btn-secondary">Create Category</button>
+              </form>
+              <hr class="divider" />
+              <h4 style="margin-bottom: .75rem;">Existing Categories</h4>
+              <div id="addBookCategoryList" class="chip-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. ISSUE BOOK PAGE -->
+        <section class="page" id="page-issue-book">
+          <div class="grid-2-asymmetric">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Issue Book to Student</h3>
+                  <p class="muted-text">Standard loan period is 7 days. Late returns incur ₹5/day.</p>
+                </div>
+              </div>
+              <form id="issueBookForm" class="form-stack">
+                <div class="form-group">
+                  <label for="issueBookSelect">Select Available Book *</label>
+                  <select id="issueBookSelect" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="issueStudentSelect">Select Active Student *</label>
+                  <select id="issueStudentSelect" required></select>
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="issueDateInput">Issue Date *</label>
+                    <input type="date" id="issueDateInput" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="issueDueDateInput">Due Date *</label>
+                    <input type="date" id="issueDueDateInput" required />
+                  </div>
+                </div>
+                <div class="inline-controls">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="setIssueDuration(7)">7 Days (Default)</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="setIssueDuration(14)">14 Days</button>
+                </div>
+                <div class="form-group">
+                  <label for="issueNotes">Remarks / Notes</label>
+                  <input type="text" id="issueNotes" placeholder="Optional note (e.g. Exam preparation)" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">Confirm Book Issue</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Currently Issued Books</h3>
+                <button class="btn btn-ghost btn-sm" onclick="navigateTo('return-book')">Go to Return Book →</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Book</th>
+                      <th>Student</th>
+                      <th>Issue Date</th>
+                      <th>Due Date</th>
+                      <th>Status / Fine</th>
+                    </tr>
+                  </thead>
+                  <tbody id="activeIssuedTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. RETURN BOOK PAGE -->
+        <section class="page" id="page-return-book">
+          <div class="grid-2-asymmetric">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Process Book Return</h3>
+                  <p class="muted-text">Automatically computes late fines at ₹5 per day past due date.</p>
+                </div>
+              </div>
+              <form id="returnBookForm" class="form-stack">
+                <div class="form-group">
+                  <label for="returnIssueSelect">Select Issued Book Record *</label>
+                  <select id="returnIssueSelect" required onchange="updateReturnFinePreview()"></select>
+                </div>
+                <div class="form-group">
+                  <label for="returnDateInput">Actual Return Date *</label>
+                  <input type="date" id="returnDateInput" required onchange="updateReturnFinePreview()" />
+                </div>
+                <div class="fine-preview-box" id="returnFinePreview">
+                  <div class="fine-row"><span>Due Date:</span><strong id="prevDueDate">—</strong></div>
+                  <div class="fine-row"><span>Late Days:</span><strong id="prevLateDays">0 days</strong></div>
+                  <div class="fine-row"><span>Rate:</span><strong>₹5 / day</strong></div>
+                  <div class="fine-row total"><span>Calculated Fine:</span><strong id="prevFineAmount">₹0</strong></div>
+                </div>
+                <label class="checkbox-pill">
+                  <input type="checkbox" id="returnFinePaid" checked />
+                  <span>Mark any applicable fine as collected / paid</span>
+                </label>
+                <button type="submit" class="btn btn-primary btn-lg">Confirm Return &amp; Update Stock</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Pending Returns (Click to Select)</h3>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Book</th>
+                      <th>Student</th>
+                      <th>Due Date</th>
+                      <th>Accruing Fine</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pendingReturnsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 1.5rem;">
+            <div class="card-header">
+              <h3>Returned Books History</h3>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Book</th>
+                    <th>Student</th>
+                    <th>Issued</th>
+                    <th>Due</th>
+                    <th>Returned</th>
+                    <th>Fine</th>
+                    <th>Fine Status</th>
+                  </tr>
+                </thead>
+                <tbody id="returnedHistoryTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. MY BOOKS PAGE -->
+        <section class="page" id="page-my-books">
+          <div class="grid-2-asymmetric">
+            <div>
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>My Borrowed &amp; Returned Books</h3>
+                    <p class="muted-text">Check return dates, overdue status, and late fine details (₹5/day).</p>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Book Name</th>
+                        <th>Author</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Return Date</th>
+                        <th>Fine</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="myBooksTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>My Profile</h3>
+                <span class="pill-muted" id="profileRoleBadge">Student</span>
+              </div>
+              <form id="profileForm" class="form-stack">
+                <div class="form-group">
+                  <label for="profName">Full Name</label>
+                  <input type="text" id="profName" required />
+                </div>
+                <div class="form-group">
+                  <label for="profEmail">Email (Read-only)</label>
+                  <input type="email" id="profEmail" disabled />
+                </div>
+                <div class="form-group">
+                  <label for="profRoll">Roll Number / Staff ID</label>
+                  <input type="text" id="profRoll" />
+                </div>
+                <div class="form-group">
+                  <label for="profDept">Department</label>
+                  <input type="text" id="profDept" />
+                </div>
+                <div class="form-group">
+                  <label for="profPhone">Phone</label>
+                  <input type="text" id="profPhone" />
+                </div>
+                <div class="form-group">
+                  <label for="profPassword">New Password (leave blank to keep current)</label>
+                  <input type="password" id="profPassword" minlength="6" placeholder="Optional new password" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save Profile Updates</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. CONTACT PAGE -->
+        <section class="page" id="page-contact">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Central Library Contact &amp; Hours</h3>
+                  <p class="muted-text">Reach out for book requests, membership help, or fine inquiries.</p>
+                </div>
+              </div>
+              <div class="contact-info-list">
+                <div class="contact-info-item">
+                  <strong>Location</strong>
+                  <span>Block B, Academic Resource Center, Engineering Campus</span>
+                </div>
+                <div class="contact-info-item">
+                  <strong>Library Hours</strong>
+                  <span>Monday – Saturday: 8:30 AM – 8:00 PM (Closed Sundays)</span>
+                </div>
+                <div class="contact-info-item">
+                  <strong>Helpdesk Email &amp; Phone</strong>
+                  <span>librarian@library.edu &bull; +91 98100 44556</span>
+                </div>
+                <div class="contact-info-item">
+                  <strong>Borrowing Rules</strong>
+                  <span>Default loan duration: 7 days. Overdue fine: ₹5 per day after due date.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Send an Inquiry</h3>
+              </div>
+              <form id="contactForm" class="form-stack">
+                <div class="form-group">
+                  <label for="contactName">Your Name *</label>
+                  <input type="text" id="contactName" required placeholder="Enter your full name" />
+                </div>
+                <div class="form-group">
+                  <label for="contactEmail">Your Email *</label>
+                  <input type="email" id="contactEmail" required placeholder="you@library.edu" />
+                </div>
+                <div class="form-group">
+                  <label for="contactSubject">Subject *</label>
+                  <input type="text" id="contactSubject" required placeholder="e.g. Request for new Data Science book" />
+                </div>
+                <div class="form-group">
+                  <label for="contactMessage">Message *</label>
+                  <textarea id="contactMessage" rows="4" required placeholder="Write your message..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">Send Message</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Book -->
+  <div class="modal-overlay hidden" id="editBookModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Edit Book</h3>
+        <button class="icon-btn" onclick="closeModal('editBookModal')">✕</button>
+      </div>
+      <form id="editBookForm" class="form-grid-2">
+        <input type="hidden" id="editBookId" />
+        <div class="form-group">
+          <label for="editBookTitle">Title *</label>
+          <input type="text" id="editBookTitle" required />
+        </div>
+        <div class="form-group">
+          <label for="editBookAuthor">Author *</label>
+          <input type="text" id="editBookAuthor" required />
+        </div>
+        <div class="form-group">
+          <label for="editBookCategory">Category *</label>
+          <select id="editBookCategory" required></select>
+        </div>
+        <div class="form-group">
+          <label for="editBookIsbn">ISBN</label>
+          <input type="text" id="editBookIsbn" />
+        </div>
+        <div class="form-group">
+          <label for="editBookShelf">Shelf</label>
+          <input type="text" id="editBookShelf" />
+        </div>
+        <div class="form-group">
+          <label for="editBookCopies">Total Copies *</label>
+          <input type="number" id="editBookCopies" min="1" required />
+        </div>
+        <div class="form-group form-actions-span">
+          <label for="editBookDesc">Description</label>
+          <textarea id="editBookDesc" rows="2"></textarea>
+        </div>
+        <div class="form-actions-span inline-controls" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('editBookModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Manage Categories -->
+  <div class="modal-overlay hidden" id="categoryModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Manage Book Categories</h3>
+        <button class="icon-btn" onclick="closeModal('categoryModal')">✕</button>
+      </div>
+      <form id="modalCategoryForm" class="inline-controls" style="margin-bottom: 1rem;">
+        <input type="text" id="modalCatName" required placeholder="New category name" style="flex:1;" />
+        <button type="submit" class="btn btn-primary">Add</button>
+      </form>
+      <div id="modalCategoriesList" class="category-manage-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit User (Admin) -->
+  <div class="modal-overlay hidden" id="userModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="userModalTitle">Add User Account</h3>
+        <button class="icon-btn" onclick="closeModal('userModal')">✕</button>
+      </div>
+      <form id="userModalForm" class="form-grid-2">
+        <input type="hidden" id="modalUserId" />
+        <div class="form-group">
+          <label for="modalUserName">Full Name *</label>
+          <input type="text" id="modalUserName" required />
+        </div>
+        <div class="form-group">
+          <label for="modalUserEmail">Email *</label>
+          <input type="email" id="modalUserEmail" required />
+        </div>
+        <div class="form-group">
+          <label for="modalUserRole">Role *</label>
+          <select id="modalUserRole">
+            <option value="librarian">Librarian</option>
+            <option value="student">Student</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="modalUserRoll">Roll No / Staff ID</label>
+          <input type="text" id="modalUserRoll" />
+        </div>
+        <div class="form-group">
+          <label for="modalUserDept">Department</label>
+          <input type="text" id="modalUserDept" />
+        </div>
+        <div class="form-group">
+          <label for="modalUserPhone">Phone</label>
+          <input type="text" id="modalUserPhone" />
+        </div>
+        <div class="form-group form-actions-span" id="modalUserPasswordWrap">
+          <label for="modalUserPassword">Initial Password (min 6 chars) *</label>
+          <input type="password" id="modalUserPassword" minlength="6" />
+        </div>
+        <div class="form-actions-span inline-controls" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('userModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="/js/supabase-config.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
